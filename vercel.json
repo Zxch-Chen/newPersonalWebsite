@@ -34,7 +34,11 @@
       "destination": "/v3/index.html"
     },
     {
-      "source": "/(writing|quotes|aesthetics)",
+      "source": "/writing/learn-or-remember",
+      "destination": "/writing/learn-or-remember/index.html"
+    },
+    {
+      "source": "/(writing|quotes|reads|aesthetics)",
       "destination": "/v3/index.html"
     }
   ],

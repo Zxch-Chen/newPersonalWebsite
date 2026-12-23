@@ -9,7 +9,7 @@ import { vitePluginSubstackApi } from './vite-plugin-substack-api.js'
 //   /v2/...  the beige/dark React site                      (index.html + src/, built to app.html)
 //   /v3/...  the horizon-film site, also served at /        (v3/index.html)
 // Dev mirrors what vercel.json does in production.
-const V3_PATHS = ['/', '/writing', '/quotes', '/aesthetics']
+const V3_PATHS = ['/', '/writing', '/quotes', '/reads', '/aesthetics']
 const REDIRECTS = { '/old': '/v1', '/launch': '/', '/paper': '/', '/resume': '/', '/thoughts': '/quotes', '/v2/resume': '/v2' }
 
 function versionRouter() {
@@ -19,7 +19,8 @@ function versionRouter() {
     const q = query ? `?${query}` : ''
     if (REDIRECTS[path]) { res.statusCode = 307; res.setHeader('Location', REDIRECTS[path] + q); return res.end() }
     if (/\.[a-z0-9]+$/i.test(path)) return next()           // real files pass through
-    if (path === '/v1' || path.startsWith('/v1/')) req.url = '/v1/index.html' + q
+    if (path === '/writing/learn-or-remember') req.url = '/writing/learn-or-remember/index.html' + q   // static post in public/
+    else if (path === '/v1' || path.startsWith('/v1/')) req.url = '/v1/index.html' + q
     else if (path === '/v2' || path.startsWith('/v2/')) req.url = '/index.html' + q
     else if (path === '/v3' || path.startsWith('/v3/') || V3_PATHS.includes(path)) req.url = '/v3/index.html' + q
     next()

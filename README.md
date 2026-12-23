@@ -64,7 +64,7 @@ Every design of the site stays live under its own prefix. The newest one is also
 |---|---|---|---|
 | v1 | `/v1`, `/v1/writing`, `/v1/thoughts`, `/v1/aesthetics` | `v1/index.html`, `js/`, `styles/` | Halftone site with the SF / Boston / NY backgrounds |
 | v2 | `/v2`, `/v2/writing`, `/v2/thoughts`, `/v2/aesthetics` | `index.html`, `src/` (React) | Beige / dark minimal site |
-| v3 | `/`, `/writing`, `/quotes`, `/aesthetics` (also under `/v3`) | `v3/index.html` | Horizon-film site, current |
+| v3 | `/`, `/writing`, `/quotes`, `/reads`, `/aesthetics` (also under `/v3`) | `v3/index.html` | Horizon-film site, current |
 
 Routing lives in two places that must agree: `vercel.json` (production) and the
 `versionRouter` in `vite.config.js` (dev). To start a v4: copy `v3/` to `v4/`, add it

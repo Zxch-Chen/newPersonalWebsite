@@ -1011,6 +1011,29 @@ const ALL_QUOTES = [
   { text: "If you only wished to be happy, this could be easily accomplished; but we wish to be happier than other people, and this is always difficult, for we believe others to be happier than they are.", src: "Montesquieu" },
 ]
 
+// Writing by other people worth remembering, shown on /reads. Newest find first.
+// quote (a line from the piece) and note (why it stayed with me) are optional.
+const READS = [
+  { title: "A Letter to My Wayward Friend", author: "Brent Beshore", date: "March 2026",
+    link: "https://brentbeshore.substack.com/p/a-letter-to-my-wayward-friend",
+    quote: "You are not the sum of your worst choices. Grace is on offer." },
+  { title: "On Cards, Crypto, and Christ", author: "Pratyush Buddiga", date: "November 2021",
+    link: "https://pratyushbuddiga.substack.com/p/on-cards-crypto-and-christ",
+    quote: "All I knew was that I couldn’t stay where I was anymore." },
+  { title: "Why You Are Probably Working for the Devil", author: "Octopusyarn", date: "December 2025",
+    link: "https://www.octopusyarn.com/p/why-you-are-probably-working-for",
+    quote: "The devil doesn’t need your soul if he has your attention." },
+  { title: "On Caring", author: "Nate Soares", date: "October 2014",
+    link: "https://forum.effectivealtruism.org/posts/hkimyETEo76hJ6NpW/on-caring",
+    quote: "You can’t actually feel the weight of the world. The human mind is not capable of that feat. But sometimes, you can catch a glimpse." },
+];
+
+// Posts that live on this site rather than Substack. Listed on /writing with the rest.
+// Also add each one to vite.config.js (dev) and vercel.json (production).
+const LOCAL_POSTS = [
+  { title: 'did it learn, or just remember?', link: '/writing/learn-or-remember', date: 'December 12, 2026' },
+];
+
 // Shown on /writing if the live Substack feed can't be reached.
 const WRITING_FALLBACK = [
   { title: 'What I learned this summer', link: 'https://zachchen.substack.com/p/what-i-learned-this-summer', date: "Aug '26" },
@@ -1031,6 +1054,7 @@ const WRITING_FALLBACK = [
 const PAGES = {
   "/writing":    { title: "Writing",    frame: { m: 2,  seed: 3 } },              // oil
   "/quotes":     { title: "Quotes",     frame: { m: 1,  seed: 2 } },              // honey
+  "/reads":      { title: "Good Reads", frame: { m: 24, seed: 3 } },              // herbarium
   "/aesthetics": { title: "Aesthetics", frame: { m: 4,  seed: 6, tex: "rowers" } }, // the Rowers painting
 };
 // Earlier designs stay up at /v1 and /v2; this one is v3.
@@ -1055,9 +1079,16 @@ const quoteHTML = (list) => list.map((t) => `<p>${esc(t.text)}${t.src ? ` <span 
 
 function renderWriting(posts) {
   const fmt = (d) => { const t = Date.parse(d); return isNaN(t) ? d : new Date(t).toLocaleDateString("en-US", { month: "long", year: "numeric" }); };
-  $("#essays").innerHTML = posts.map((p) =>
+  const all = [...LOCAL_POSTS, ...posts];
+  // Only the live feed has full dates to sort by; the fallback keeps its written order.
+  if (posts.some((p) => p.pubDate)) all.sort((a, b) => Date.parse(b.pubDate || b.date) - Date.parse(a.pubDate || a.date));
+  $("#essays").innerHTML = all.map((p) =>
     `<li><span class="n">${link(p.title, p.link)}</span><span class="d">${esc(fmt(p.pubDate || p.date))}</span></li>`).join("");
 }
+
+const readsHTML = (list) => list.map((p) =>
+  `<li><span class="n">${link(p.title, p.link)}</span><span class="m">${esc([p.author, p.date].filter(Boolean).join(", "))}</span>` +
+  `${p.quote ? `<span class="s">“${esc(p.quote)}”</span>` : ""}${p.note ? `<span class="s">${esc(p.note)}</span>` : ""}</li>`).join("");
 
 function renderAesthetics() {
   const tile = (a, i, kind) => `<button type="button" data-kind="${kind}" data-i="${i}" aria-label="${esc(a.title)}">
@@ -1091,6 +1122,9 @@ if (SUB) {
   } else if (PATH === "/quotes") {
     $("#doc").innerHTML = `<div class="bio"><p>A small commonplace book of ideas, scripture, and fragments worth returning to.</p></div>` +
       sec("Quotes", `<div class="thoughts">${quoteHTML(ALL_QUOTES)}</div>`) + footer;
+  } else if (PATH === "/reads") {
+    $("#doc").innerHTML = `<div class="bio"><p>Writing by other people that I want to remember.</p></div>` +
+      sec("Reads", `<ul class="list">${readsHTML(READS)}</ul>`) + footer;
   } else if (PATH === "/aesthetics") {
     $("#doc").innerHTML = `<div class="bio"><p>Four paintings made stroke by stroke by a brush engine written in code, and photographs worth holding onto. Open a painting to watch it being painted.</p></div>` +
       sec("Paintings", `<div class="grid paintings" id="paintings"></div>`) +
@@ -1523,7 +1557,7 @@ canvas.addEventListener("webglcontextrestored", () => { if (initGL()) { textures
 addEventListener("pageshow", (e) => { if (e.persisted && !SUB) land(true); });
 
 // Nav: external links on the right; a backdrop and the name once the hero has scrolled past.
-$("#navLinks").innerHTML = `<a href="/writing">Writing</a>` +
+$("#navLinks").innerHTML = `<a href="/writing">Writing</a><a href="/reads">Reads</a>` +
   LINKS.filter((l) => !["Email"].includes(l.label)).map((l) => link(l.label, l.href).replace("<a ", '<a class="out" ')).join("");
 const top_ = $("#top");
 const onScroll = () => top_.classList.toggle("scrolled", scrollY > hero.offsetHeight * .6);
